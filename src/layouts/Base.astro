@@ -1,0 +1,95 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import portrait from '../assets/uthej.jpg';
+import { site } from '../site';
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+const image = new URL('/social.png', Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      (() => {
+        let saved = null;
+        try { saved = localStorage.getItem('theme'); } catch {}
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap">
+      <nav aria-label="Main">
+        <a href="/#about">About</a>
+        <a href="/#skills">Skills</a>
+        <button type="button" id="theme" aria-label="Use dark theme">Dark</button>
+        <a href="/#projects">Projects</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="grey" id="contact">
+      <div class="wrap foot">
+        <figure class="polaroid"><Image src={portrait} alt="" widths={[220, 440]} sizes="11rem" /><figcaption>Uthej</figcaption></figure>
+        <div>
+          <h2>Get in touch!</h2>
+          <p>I'm looking for AI engineering roles in Ireland, or remote.</p>
+          <p><a class="mail" href={`mailto:${site.email}`}>{site.email}</a></p>
+          <p class="actions">
+            <a class="pill" href={site.linkedin}>LinkedIn</a>
+            <a class="pill" href={site.github}>GitHub</a>
+            {site.cv && <a class="pill" href={site.cv} download>My CV</a>}
+          </p>
+        </div>
+      </div>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const button = document.querySelector<HTMLButtonElement>('#theme')!;
+      const label = () => {
+        const next = root.dataset.theme === 'dark' ? 'Light' : 'Dark';
+        button.textContent = next;
+        button.setAttribute('aria-label', `Use ${next.toLowerCase()} theme`);
+      };
+      button.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+        label();
+      });
+      label();
+    </script>
+  </body>
+</html>
+<style>
+  nav { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding-block: 1rem; font-size: clamp(0.82rem, 2.4vw, 1rem); font-weight: 700; text-transform: uppercase; }
+  nav a { color: inherit; padding-block: 0.5rem; }
+  button { font: inherit; color: inherit; background: none; border: 2px solid var(--ink); border-radius: 999px; padding: 0.3rem 0.8rem; cursor: pointer; }
+  button:hover { background: var(--ink); color: var(--bg); }
+  footer { margin-top: clamp(5rem, 10vw, 9rem); padding-block: clamp(3.5rem, 8vw, 6rem); }
+  .foot { display: grid; grid-template-columns: 13rem minmax(0, 1fr) 13rem; gap: 2rem; align-items: center; text-align: center; }
+  .foot > div { display: grid; gap: 1.1rem; justify-items: center; }
+  .foot h2 { background: var(--bg); border-radius: 999px; padding: 0.45em 0.75em; font-size: clamp(1.75rem, 6.2vw, 4.4rem); white-space: nowrap; }
+  .mail { font-size: clamp(1.15rem, 3vw, 1.6rem); font-weight: 650; color: var(--ink); }
+  .foot .actions { justify-content: center; }
+  .polaroid { margin: 0; justify-self: center; width: 12.5rem; padding: 0.75rem 0.75rem 0.5rem; background: #fff; rotate: -6deg; box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 14px 28px -12px rgb(0 0 0 / 0.45); }
+  .polaroid figcaption { font-size: 1.15rem; font-weight: 800; font-stretch: 118%; text-transform: uppercase; color: #111214; padding-top: 0.5rem; }
+  @media (max-width: 62rem) { .foot { grid-template-columns: minmax(0, 1fr); } }
+</style>

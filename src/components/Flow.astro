@@ -1,0 +1,16 @@
+---
+interface Props { steps: { title: string; text: string }[]; label: string }
+const { steps, label } = Astro.props;
+---
+<ol aria-label={label}>{steps.map((s) => <li><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>
+<style>
+  ol { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2.25rem; }
+  li { position: relative; border-top: 3px solid var(--accent); padding-top: 0.9rem; }
+  li:not(:last-child)::after { content: ''; position: absolute; top: -8px; right: -1.5rem; width: 9px; height: 9px; border: solid var(--base); border-width: 2px 2px 0 0; rotate: 45deg; }
+  p { margin-top: 0.4rem; color: var(--muted); font-size: 0.98rem; }
+  @media (max-width: 52rem) {
+    ol { grid-auto-flow: row; gap: 1.5rem; }
+    li { border-top: 0; border-left: 3px solid var(--accent); padding: 0 0 0 1rem; }
+    li:not(:last-child)::after { top: auto; bottom: -1.1rem; right: auto; left: -6px; rotate: 135deg; }
+  }
+</style>

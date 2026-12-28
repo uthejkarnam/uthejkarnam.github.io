@@ -1,0 +1,82 @@
+[
+ {
+  "fault": "pod-crash",
+  "diagnosed": 99,
+  "agentRecovered": 100,
+  "baseRecovered": 100,
+  "agentTime": 46.0,
+  "baseTime": 48.1
+ },
+ {
+  "fault": "readiness-probe-failure",
+  "diagnosed": 100,
+  "agentRecovered": 100,
+  "baseRecovered": 100,
+  "agentTime": 34.5,
+  "baseTime": 38.6
+ },
+ {
+  "fault": "crashloop-backoff",
+  "diagnosed": 100,
+  "agentRecovered": 100,
+  "baseRecovered": 100,
+  "agentTime": 33.3,
+  "baseTime": 37.5
+ },
+ {
+  "fault": "cpu-exhaustion",
+  "diagnosed": 98,
+  "agentRecovered": 100,
+  "baseRecovered": 100,
+  "agentTime": 51.4,
+  "baseTime": 37.0
+ },
+ {
+  "fault": "memory-exhaustion",
+  "diagnosed": 84,
+  "agentRecovered": 100,
+  "baseRecovered": 100,
+  "agentTime": 71.4,
+  "baseTime": 56.5
+ },
+ {
+  "fault": "unschedulable-pod",
+  "diagnosed": 100,
+  "agentRecovered": 100,
+  "baseRecovered": 100,
+  "agentTime": 50.6,
+  "baseTime": 32.8
+ },
+ {
+  "fault": "config-drift",
+  "diagnosed": 100,
+  "agentRecovered": 100,
+  "baseRecovered": 92,
+  "agentTime": 46.9,
+  "baseTime": 54.9
+ },
+ {
+  "fault": "dependency-outage",
+  "diagnosed": 100,
+  "agentRecovered": 100,
+  "baseRecovered": 100,
+  "agentTime": 47.9,
+  "baseTime": 46.6
+ },
+ {
+  "fault": "image-pull-failure",
+  "diagnosed": 100,
+  "agentRecovered": 100,
+  "baseRecovered": 100,
+  "agentTime": 33.9,
+  "baseTime": 37.4
+ },
+ {
+  "fault": "missing-config",
+  "diagnosed": 100,
+  "agentRecovered": 100,
+  "baseRecovered": 100,
+  "agentTime": 33.3,
+  "baseTime": 10.5
+ }
+]

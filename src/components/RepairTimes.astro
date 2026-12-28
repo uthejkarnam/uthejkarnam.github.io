@@ -1,0 +1,52 @@
+---
+import faults from '../data/faults.json';
+const MAX = 80;
+const at = (s: number) => `${(100 * s) / MAX}%`;
+const label = (f: string) => { const t = f.replaceAll('-', ' ').replace('cpu', 'CPU'); return t[0].toUpperCase() + t.slice(1); };
+const sorted = [...faults].sort((a, b) => (a.agentTime - a.baseTime) - (b.agentTime - b.baseTime));
+const faster = faults.filter((f) => f.agentTime < f.baseTime).length;
+---
+<figure>
+  <h2>Average time to repair each fault</h2>
+  <p class="muted">Seconds, over 100 trials per fault for each system. The agent was faster on {faster} of {faults.length}.</p>
+  <p class="legend"><span><i class="dot a"></i>My agent</span><span><i class="dot b"></i>Rule-based system</span></p>
+  <table>
+    <thead><tr><th scope="col">Fault</th><td class="track" aria-hidden="true"></td><th scope="col">Agent</th><th scope="col">Rules</th></tr></thead>
+    <tbody>
+      {sorted.map((f) => (
+        <tr>
+          <th scope="row">{label(f.fault)}</th>
+          <td class="track" aria-hidden="true">
+            <span class="rail">
+              <i class="link" style={`left:${at(Math.min(f.agentTime, f.baseTime))};width:${at(Math.abs(f.agentTime - f.baseTime))}`}></i>
+              <i class="dot b" style={`left:${at(f.baseTime)}`}></i>
+              <i class="dot a" style={`left:${at(f.agentTime)}`}></i>
+            </span>
+          </td>
+          <td>{f.agentTime.toFixed(1)}</td><td>{f.baseTime.toFixed(1)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</figure>
+<style>
+  figure { margin: 0; }
+  figure > .muted { margin-top: 0.5rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-block: 1rem 0.5rem; font-size: 0.95rem; }
+  .legend span { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
+  .dot.a { background: var(--accent); }
+  .dot.b { background: var(--bg); border: 3px solid var(--base); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 0.5rem 0; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; width: 3.6rem; }
+  th:first-child { text-align: left; width: 14rem; padding-right: 1rem; }
+  thead th { font-weight: 600; font-size: 0.95rem; }
+  .track { width: auto; }
+  .rail { position: relative; display: block; height: 12px; margin-inline: 6px; background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat; }
+  .rail .dot { position: absolute; top: 0; translate: -50% 0; }
+  .link { position: absolute; top: 5px; height: 2px; background: var(--base); }
+  @media (max-width: 40rem) {
+    .track, .legend { display: none; }
+    th:first-child { width: auto; }
+  }
+</style>

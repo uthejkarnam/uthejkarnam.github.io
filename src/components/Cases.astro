@@ -1,0 +1,91 @@
+---
+/** Every case in the LogSage benchmark, drawn as one square per real failure. */
+import data from '../data/logsage.json';
+type Case = [string, string, string, string, number, string, number];
+const cases = data.cases as Case[];
+const COLS = 21, CELL = 16, SIZE = 13;
+const rows = Math.ceil(cases.length / COLS);
+const systems = [
+  { name: 'Rule-based system', pred: 3, ok: 4 },
+  { name: 'My agent', pred: 5, ok: 6 },
+].map((s) => ({ ...s, right: cases.filter((c) => c[s.ok]).length }));
+const pct = (n: number) => ((100 * n) / cases.length).toFixed(1);
+const tip = cases.map((c) => [c[0], c[1], c[2], c[3], c[5]]);
+---
+<figure class="cases">
+  <div class="pair">
+    {systems.map((s, i) => (
+      <div>
+        <p class="score"><strong>{s.right}</strong> of {cases.length} right</p>
+        <p class="who">{s.name}, {pct(s.right)}%</p>
+        <svg viewBox={`0 0 ${COLS * CELL - 3} ${rows * CELL - 3}`} role="img" aria-label={`${s.name}: ${s.right} of ${cases.length} causes named correctly`} data-system={i}>
+          {cases.map((c, n) => (
+            <rect x={(n % COLS) * CELL} y={Math.floor(n / COLS) * CELL} width={SIZE} height={SIZE} rx="2" class:list={{ hit: c[s.ok] }} data-n={n} />
+          ))}
+        </svg>
+      </div>
+    ))}
+  </div>
+  <div class="tip" hidden></div>
+  <figcaption>
+    Each square is one real software failure from an open-source project, in the same position on both sides. Filled squares are correct answers. Point at or tap a square to see the failure.
+  </figcaption>
+  <details>
+    <summary>See the numbers by type of failure</summary>
+    <div class="scroll">
+      <table>
+        <thead><tr><th scope="col">Cause</th><th scope="col">Failures</th><th scope="col">Rules right</th><th scope="col">Agent right</th></tr></thead>
+        <tbody>{data.categories.map((c) => <tr><th scope="row">{c[0]}</th><td>{c[1]}</td><td>{c[2]}</td><td>{c[3]}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </details>
+  <script type="application/json" class="tip-data" set:html={JSON.stringify(tip).replace(/</g, '\\u003c')} />
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('.cases').forEach((fig) => {
+    const data: string[][] = JSON.parse(fig.querySelector('.tip-data')!.textContent!);
+    const tip = fig.querySelector<HTMLElement>('.tip')!;
+    const clear = () => { tip.hidden = true; fig.querySelectorAll('.on').forEach((r) => r.classList.remove('on')); };
+    const show = (e: PointerEvent) => {
+      const svg = (e.target as Element).closest('svg');
+      if (!svg) return clear();
+      const box = svg.getBoundingClientRect();
+      const n = Math.floor(((e.clientY - box.top) / box.height) * 12) * 21 + Math.floor(((e.clientX - box.left) / box.width) * 21);
+      const d = data[n];
+      if (!d) return clear();
+      clear();
+      fig.querySelectorAll(`[data-n="${n}"]`).forEach((r) => r.classList.add('on'));
+      const line = (text: string, strong = false) => { const el = document.createElement(strong ? 'strong' : 'span'); el.textContent = text; return el; };
+      tip.replaceChildren(line(`${d[0]}: ${d[1]}`, true), line(`Real cause: ${d[2]}`), line(`Rules said: ${d[3]}`), line(`Agent said: ${d[4]}`));
+      tip.hidden = false;
+      const f = fig.getBoundingClientRect();
+      tip.style.left = `${Math.max(0, Math.min(e.clientX - f.left + 14, f.width - tip.offsetWidth))}px`;
+      tip.style.top = `${e.clientY - f.top + 18}px`;
+    };
+    fig.addEventListener('pointermove', show);
+    fig.addEventListener('pointerdown', show);
+    fig.addEventListener('pointerleave', clear);
+  });
+</script>
+<style>
+  .cases { margin: 0; position: relative; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2rem clamp(1.5rem, 5vw, 4rem); }
+  .score { font-size: 1.25rem; line-height: 1.2; }
+  .score strong { font-size: 2.4rem; font-stretch: 112%; font-weight: 700; letter-spacing: -0.02em; }
+  .who { margin-bottom: 0.75rem; color: var(--muted); }
+  svg { width: 100%; display: block; }
+  rect { fill: var(--miss); }
+  [data-system='0'] .hit { fill: var(--base); }
+  [data-system='1'] .hit { fill: var(--accent); }
+  rect.on { stroke: var(--ink); stroke-width: 2; }
+  figcaption { margin-top: 1rem; max-width: 62ch; color: var(--muted); font-size: 0.95rem; }
+  .tip { position: absolute; z-index: 2; width: max-content; max-width: min(19rem, 100%); padding: 0.6rem 0.8rem; background: var(--raised); border: 1px solid var(--line); border-radius: 4px; font-size: 0.88rem; line-height: 1.45; pointer-events: none; overflow-wrap: anywhere; box-shadow: 0 4px 14px rgb(0 0 0 / 0.14); }
+  .tip:not([hidden]) { display: grid; }
+  details { margin-top: 0.75rem; font-size: 0.95rem; }
+  summary { cursor: pointer; color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; margin-top: 0.75rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 0.35rem 0 0.35rem 1.5rem; border-bottom: 1px solid var(--line); font-weight: 400; }
+  th:first-child { text-align: left; padding-left: 0; }
+  thead th { font-weight: 600; }
+</style>
